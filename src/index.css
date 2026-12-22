@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --desk-light: #261e19;
+  --desk-dark: #0d0f12;
+  --photo-filter-light: brightness(0.98) saturate(1.06);
+  --photo-filter-dark: brightness(0.76) contrast(1.04) saturate(0.95);
+  --scrim-light: linear-gradient(
+    to bottom,
+    rgba(32, 22, 16, 0.24),
+    rgba(24, 18, 14, 0.34) 50%,
+    rgba(20, 15, 12, 0.42)
+  );
+  --scrim-dark: linear-gradient(
+    to bottom,
+    rgba(8, 10, 14, 0.44),
+    rgba(8, 10, 14, 0.56) 50%,
+    rgba(6, 8, 12, 0.68)
+  );
+  --receipt-light: #fcfcf8;
+  --receipt-dark: #161619;
+  --inset-light: #f3f2eb;
+  --inset-dark: #1f1f24;
+  --ink-light: #191917;
+  --ink-dark: #f2f2ec;
+  --ink-sub-light: #595952;
+  --ink-sub-dark: #a1a1aa;
+  --ink-muted-light: #8a8a80;
+  --ink-muted-dark: #71717a;
+  --dash-light: #c9c8be;
+  --dash-dark: #383842;
+  --border-light: #dcdbd1;
+  --border-dark: #2a2a32;
+  --accent-light: #b45309;
+  --accent-dark: #fbbf24;
+  --btn-primary-bg-light: #191917;
+  --btn-primary-bg-dark: #f2f2ec;
+  --btn-primary-fg-light: #fcfcf8;
+  --btn-primary-fg-dark: #141416;
+  --danger-light: #b91c1c;
+  --danger-dark: #f87171;
+
+  --bg-desk: var(--desk-light);
+  --photo-filter: var(--photo-filter-light);
+  --scrim: var(--scrim-light);
+  --bg-receipt: var(--receipt-light);
+  --bg-inset: var(--inset-light);
+  --ink-primary: var(--ink-light);
+  --ink-secondary: var(--ink-sub-light);
+  --ink-muted: var(--ink-muted-light);
+  --border-dash: var(--dash-light);
+  --border-solid: var(--border-light);
+  --accent: var(--accent-light);
+  --btn-primary-bg: var(--btn-primary-bg-light);
+  --btn-primary-fg: var(--btn-primary-fg-light);
+  --danger: var(--danger-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg-desk: var(--desk-dark);
+    --photo-filter: var(--photo-filter-dark);
+    --scrim: var(--scrim-dark);
+    --bg-receipt: var(--receipt-dark);
+    --bg-inset: var(--inset-dark);
+    --ink-primary: var(--ink-dark);
+    --ink-secondary: var(--ink-sub-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --border-dash: var(--dash-dark);
+    --border-solid: var(--border-dark);
+    --accent: var(--accent-dark);
+    --btn-primary-bg: var(--btn-primary-bg-dark);
+    --btn-primary-fg: var(--btn-primary-fg-dark);
+    --danger: var(--danger-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg-desk: light-dark(var(--desk-light), var(--desk-dark));
+    --bg-receipt: light-dark(var(--receipt-light), var(--receipt-dark));
+    --bg-inset: light-dark(var(--inset-light), var(--inset-dark));
+    --ink-primary: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-secondary: light-dark(var(--ink-sub-light), var(--ink-sub-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --border-dash: light-dark(var(--dash-light), var(--dash-dark));
+    --border-solid: light-dark(var(--border-light), var(--border-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --btn-primary-bg: light-dark(var(--btn-primary-bg-light), var(--btn-primary-bg-dark));
+    --btn-primary-fg: light-dark(var(--btn-primary-fg-light), var(--btn-primary-fg-dark));
+    --danger: light-dark(var(--danger-light), var(--danger-dark));
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+    --photo-filter: var(--photo-filter-dark);
+    --scrim: var(--scrim-dark);
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+    --photo-filter: var(--photo-filter-light);
+    --scrim: var(--scrim-light);
+  }
+
+  accent-color: var(--accent);
+}
+
+/* Scoped overrides for forced light/dark receipt preview & export */
+.receipt-force-light {
+  color-scheme: light;
+  --bg-desk: var(--desk-light);
+  --photo-filter: var(--photo-filter-light);
+  --scrim: var(--scrim-light);
+  --bg-receipt: var(--receipt-light);
+  --bg-inset: var(--inset-light);
+  --ink-primary: var(--ink-light);
+  --ink-secondary: var(--ink-sub-light);
+  --ink-muted: var(--ink-muted-light);
+  --border-dash: var(--dash-light);
+  --border-solid: var(--border-light);
+  --accent: var(--accent-light);
+  --btn-primary-bg: var(--btn-primary-bg-light);
+  --btn-primary-fg: var(--btn-primary-fg-light);
+}
+
+.receipt-force-dark {
+  color-scheme: dark;
+  --bg-desk: var(--desk-dark);
+  --photo-filter: var(--photo-filter-dark);
+  --scrim: var(--scrim-dark);
+  --bg-receipt: var(--receipt-dark);
+  --bg-inset: var(--inset-dark);
+  --ink-primary: var(--ink-dark);
+  --ink-secondary: var(--ink-sub-dark);
+  --ink-muted: var(--ink-muted-dark);
+  --border-dash: var(--dash-dark);
+  --border-solid: var(--border-dark);
+  --accent: var(--accent-dark);
+  --btn-primary-bg: var(--btn-primary-bg-dark);
+  --btn-primary-fg: var(--btn-primary-fg-dark);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
+  font-family:
+    'Pretendard Variable',
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-receipt {
+  font-family:
+    'JetBrains Mono',
+    'Pretendard Variable',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+/* Receipt zig-zag sawtooth edge */
+.receipt-tooth-top {
+  height: 10px;
+  width: 100%;
+  background:
+    linear-gradient(-45deg, var(--bg-receipt) 5px, transparent 0),
+    linear-gradient(45deg, var(--bg-receipt) 5px, transparent 0);
+  background-repeat: repeat-x;
+  background-size: 10px 10px;
+}
+
+.receipt-tooth-bottom {
+  height: 10px;
+  width: 100%;
+  background:
+    linear-gradient(135deg, var(--bg-receipt) 5px, transparent 0),
+    linear-gradient(-135deg, var(--bg-receipt) 5px, transparent 0);
+  background-repeat: repeat-x;
+  background-size: 10px 10px;
+}
+
+/* Cozy snowy Christmas night backdrop & gentle falling snow */
+.cozy-holiday-bg {
+  background-color: var(--bg-desk);
+}
+
+.holiday-photo {
+  filter: var(--photo-filter);
+  transition: filter 300ms ease;
+}
+
+.holiday-scrim {
+  background: var(--scrim);
+}
+
+.holiday-snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background: rgba(255, 252, 245, 0.92);
+  box-shadow: 0 0 6px rgba(255, 248, 232, 0.65);
+  animation-name: holiday-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes holiday-snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snowflake {
+    display: none;
+  }
+}
+
+/* Native dialog modal rules (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  color: var(--ink-primary);
+  background-color: var(--bg-receipt);
+  border: 1px solid var(--border-solid);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
