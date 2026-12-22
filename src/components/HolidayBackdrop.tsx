@@ -100,6 +100,8 @@ function FlakeSvg({ shape }: { shape: FlakeShape }) {
   }
 }
 
+const BG_IMAGE_URL = `${import.meta.env.BASE_URL}images/bg-holiday-night.jpg`;
+
 export function HolidayBackdrop() {
   return (
     <div
@@ -109,7 +111,7 @@ export function HolidayBackdrop() {
       {/* Aspect-locked 16:9 cover stage so window snow aligns cleanly with the window area */}
       <div className="window-cover-stage">
         <img
-          src="/images/bg-holiday-night.jpg"
+          src={BG_IMAGE_URL}
           alt=""
           className="w-full h-full object-cover holiday-photo"
         />
@@ -155,7 +157,7 @@ export function ExportHolidayFrame() {
       aria-hidden="true"
     >
       <img
-        src="/images/bg-holiday-night.jpg"
+        src={BG_IMAGE_URL}
         alt=""
         className="w-full h-full object-cover object-center holiday-photo"
       />
