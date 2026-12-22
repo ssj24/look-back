@@ -50,6 +50,7 @@ export function ReceiptExportCanvas({
           orderNo={board.orderNo}
           sectionCount={visibleSections.length}
           editableHeader={false}
+          translucent
         >
           {visibleSections.length === 0 ? (
             <div className="py-10 text-center font-receipt text-xs text-[var(--ink-muted)]">

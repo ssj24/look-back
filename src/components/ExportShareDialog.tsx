@@ -228,7 +228,7 @@ export function ExportShareDialog({
     >
       <div className="flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-dashed border-[var(--border-dash)]">
+        <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-dashed border-[var(--border-dash)]">
           <div>
             <h1
               id="export-dialog-title"
@@ -251,7 +251,7 @@ export function ExportShareDialog({
         </div>
 
         {/* Controls Bar */}
-        <div className="px-5 py-3 border-b border-[var(--border-solid)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
@@ -318,7 +318,7 @@ export function ExportShareDialog({
         </div>
 
         {/* Action Buttons */}
-        <div className="px-5 py-3 border-b border-[var(--border-solid)] bg-[var(--bg-inset)]/60 flex flex-wrap items-center gap-2">
+        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] bg-[var(--bg-inset)]/60 flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={busy}
@@ -395,7 +395,7 @@ export function ExportShareDialog({
         )}
 
         {/* Preview Stage */}
-        <div className="p-4 sm:p-6 overflow-y-auto bg-[var(--bg-desk)] flex flex-col items-center gap-4">
+        <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto bg-[var(--bg-desk)] flex flex-col items-center gap-4">
           <div className="overflow-x-auto max-w-full">
             <div ref={captureRef} className="inline-block">
               <ReceiptExportCanvas

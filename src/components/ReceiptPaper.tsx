@@ -7,6 +7,7 @@ interface ReceiptPaperProps {
   orderNo: string;
   sectionCount: number;
   editableHeader?: boolean;
+  translucent?: boolean;
   onNicknameChange?: (val: string) => void;
   children: ReactNode;
   className?: string;
@@ -54,6 +55,7 @@ export function ReceiptPaper({
   orderNo,
   sectionCount,
   editableHeader = false,
+  translucent = false,
   onNicknameChange,
   children,
   className = '',
@@ -64,9 +66,17 @@ export function ReceiptPaper({
   ).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
 
   return (
-    <div className={`w-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.12)] ${className}`}>
+    <div
+      className={`w-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.18)] ${
+        translucent ? 'receipt-glass-mode' : ''
+      } ${className}`}
+    >
       <div className="receipt-tooth-top" aria-hidden="true" />
-      <div className="bg-[var(--bg-receipt)] text-[var(--ink-primary)] px-4 sm:px-6 py-5 border-x border-[var(--border-solid)]">
+      <div
+        className={`bg-[var(--receipt-surface)] text-[var(--ink-primary)] px-4 sm:px-6 py-5 border-x border-[var(--border-solid)] ${
+          translucent ? 'backdrop-blur-md' : ''
+        }`}
+      >
         {/* Receipt Top Header */}
         <header className="text-center pb-4 border-b border-dashed border-[var(--border-dash)]">
           <div className="font-receipt text-xs tracking-[0.2em] text-[var(--ink-secondary)] uppercase">

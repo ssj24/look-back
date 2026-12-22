@@ -144,7 +144,7 @@ export function App() {
         onOpenExport={() => setExportOpen(true)}
       />
 
-      <main className="relative z-10 flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 pt-10 sm:pt-12 pb-20">
+      <main className="relative z-10 flex-1 max-w-[500px] w-full mx-auto px-3 sm:px-4 pt-10 sm:pt-12 pb-20">
         {/* Helpful subtle guide strip */}
         <p className="hidden text-center text-xs text-[var(--ink-secondary)] mb-4">
           드래그 또는 화살표로 순서를 바꾸고, 필요 없는 섹션은 삭제할 수 있어요 · 모든 내용은 브라우저에 자동 저장됩니다
@@ -157,6 +157,7 @@ export function App() {
           orderNo={orderNo}
           sectionCount={sections.length}
           editableHeader
+          translucent
           onNicknameChange={setNickname}
         >
           {sections.length === 0 ? (
@@ -213,7 +214,7 @@ export function App() {
               className="w-full py-2.5 rounded-lg border border-dashed border-[var(--border-dash)] hover:border-[var(--ink-primary)] bg-[var(--bg-inset)]/60 font-receipt text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              섹션 추가 (회고 · 계획 질문 16종 / 직접 만들기)
+              섹션 추가 (회고 · 계획 질문 17종 / 직접 만들기)
             </button>
           </div>
         </ReceiptPaper>

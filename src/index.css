@@ -21,6 +21,8 @@
   );
   --receipt-light: #fcfcf8;
   --receipt-dark: #161619;
+  --receipt-glass-light: rgba(252, 252, 248, 0.84);
+  --receipt-glass-dark: rgba(22, 22, 25, 0.78);
   --inset-light: #f3f2eb;
   --inset-dark: #1f1f24;
   --ink-light: #191917;
@@ -46,6 +48,8 @@
   --photo-filter: var(--photo-filter-light);
   --scrim: var(--scrim-light);
   --bg-receipt: var(--receipt-light);
+  --bg-receipt-glass: var(--receipt-glass-light);
+  --receipt-surface: var(--bg-receipt);
   --bg-inset: var(--inset-light);
   --ink-primary: var(--ink-light);
   --ink-secondary: var(--ink-sub-light);
@@ -62,6 +66,7 @@
     --photo-filter: var(--photo-filter-dark);
     --scrim: var(--scrim-dark);
     --bg-receipt: var(--receipt-dark);
+    --bg-receipt-glass: var(--receipt-glass-dark);
     --bg-inset: var(--inset-dark);
     --ink-primary: var(--ink-dark);
     --ink-secondary: var(--ink-sub-dark);
@@ -77,6 +82,7 @@
   @supports (color: light-dark(white, black)) {
     --bg-desk: light-dark(var(--desk-light), var(--desk-dark));
     --bg-receipt: light-dark(var(--receipt-light), var(--receipt-dark));
+    --bg-receipt-glass: light-dark(var(--receipt-glass-light), var(--receipt-glass-dark));
     --bg-inset: light-dark(var(--inset-light), var(--inset-dark));
     --ink-primary: light-dark(var(--ink-light), var(--ink-dark));
     --ink-secondary: light-dark(var(--ink-sub-light), var(--ink-sub-dark));
@@ -110,6 +116,8 @@
   --photo-filter: var(--photo-filter-light);
   --scrim: var(--scrim-light);
   --bg-receipt: var(--receipt-light);
+  --bg-receipt-glass: var(--receipt-glass-light);
+  --receipt-surface: var(--bg-receipt);
   --bg-inset: var(--inset-light);
   --ink-primary: var(--ink-light);
   --ink-secondary: var(--ink-sub-light);
@@ -163,12 +171,16 @@ body {
 }
 
 /* Receipt zig-zag sawtooth edge */
+.receipt-glass-mode {
+  --receipt-surface: var(--bg-receipt-glass);
+}
+
 .receipt-tooth-top {
   height: 10px;
   width: 100%;
   background:
-    linear-gradient(-45deg, var(--bg-receipt) 5px, transparent 0),
-    linear-gradient(45deg, var(--bg-receipt) 5px, transparent 0);
+    linear-gradient(-45deg, var(--receipt-surface) 5px, transparent 0),
+    linear-gradient(45deg, var(--receipt-surface) 5px, transparent 0);
   background-repeat: repeat-x;
   background-size: 10px 10px;
 }
@@ -177,10 +189,87 @@ body {
   height: 10px;
   width: 100%;
   background:
-    linear-gradient(135deg, var(--bg-receipt) 5px, transparent 0),
-    linear-gradient(-135deg, var(--bg-receipt) 5px, transparent 0);
+    linear-gradient(135deg, var(--receipt-surface) 5px, transparent 0),
+    linear-gradient(-135deg, var(--receipt-surface) 5px, transparent 0);
   background-repeat: repeat-x;
   background-size: 10px 10px;
+}
+
+/* Aspect-locked 16:9 cover stage matching object-cover so window snow aligns cleanly */
+.window-cover-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+}
+
+.window-snow-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8%,
+    black 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+.window-snowflake {
+  position: absolute;
+  top: -18px;
+  display: block;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  animation-name: window-snowfall-a;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.window-snowflake-b {
+  animation-name: window-snowfall-b;
+}
+
+@keyframes window-snowfall-a {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(18px, 18vh, 0) rotate(55deg);
+  }
+  50% {
+    transform: translate3d(-14px, 37vh, 0) rotate(130deg);
+  }
+  75% {
+    transform: translate3d(16px, 56vh, 0) rotate(220deg);
+  }
+  100% {
+    transform: translate3d(-10px, 76vh, 0) rotate(310deg);
+  }
+}
+
+@keyframes window-snowfall-b {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(20deg);
+  }
+  25% {
+    transform: translate3d(-18px, 18vh, 0) rotate(-45deg);
+  }
+  50% {
+    transform: translate3d(15px, 37vh, 0) rotate(-120deg);
+  }
+  75% {
+    transform: translate3d(-14px, 56vh, 0) rotate(-205deg);
+  }
+  100% {
+    transform: translate3d(12px, 76vh, 0) rotate(-290deg);
+  }
 }
 
 /* Cozy snowy Christmas night backdrop & gentle falling snow */
@@ -221,7 +310,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .holiday-snowflake {
+  .holiday-snowflake,
+  .window-snowflake {
     display: none;
   }
 }

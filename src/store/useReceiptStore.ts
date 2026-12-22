@@ -203,7 +203,7 @@ export const useReceiptStore = create<ReceiptStore>()(
         }),
     }),
     {
-      name: 'lookback-receipt-v1',
+      name: 'lookback-receipt-v2',
       partialize: (state) => ({
         year: state.year,
         nextYear: state.nextYear,

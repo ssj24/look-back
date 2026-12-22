@@ -3,6 +3,7 @@ import type { ResolvedColorScheme } from '../utils/theme';
 
 interface HeaderProps {
   colorScheme: ResolvedColorScheme;
+  minimal?: boolean;
   onToggleColorScheme: () => void;
   onLoadSample: () => void;
   onReset: () => void;
@@ -11,13 +12,20 @@ interface HeaderProps {
 
 export function Header({
   colorScheme,
+  minimal = false,
   onToggleColorScheme,
   onLoadSample,
   onReset,
   onOpenExport,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/15 bg-black/45 text-[#f6f1e7] backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-30 transition-colors ${
+        minimal
+          ? 'bg-transparent border-b border-transparent text-[#f6f1e7]'
+          : 'border-b border-white/15 bg-black/45 text-[#f6f1e7] backdrop-blur-md'
+      }`}
+    >
       <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-receipt font-bold text-sm tracking-wider truncate text-[#fcf8ef]">

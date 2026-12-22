@@ -109,7 +109,7 @@ export function AddSectionDialog({
     >
       <div className="flex flex-col max-h-[85vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-dashed border-[var(--border-dash)]">
+        <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-dashed border-[var(--border-dash)]">
           <div>
             <h1
               id="add-section-title"
@@ -132,7 +132,7 @@ export function AddSectionDialog({
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex gap-1.5 px-5 py-3 border-b border-[var(--border-solid)] overflow-x-auto whitespace-nowrap">
+        <div className="shrink-0 flex items-center gap-1.5 px-5 py-3 border-b border-[var(--border-solid)] overflow-x-auto whitespace-nowrap">
           {(
             [
               ['all', '전체 질문'],
@@ -145,7 +145,7 @@ export function AddSectionDialog({
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition ${
+              className={`shrink-0 px-3 py-1.5 rounded-full text-xs leading-none font-medium cursor-pointer transition ${
                 tab === key
                   ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
                   : 'bg-[var(--bg-inset)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -157,7 +157,7 @@ export function AddSectionDialog({
         </div>
 
         {/* Content */}
-        <div className="p-5 overflow-y-auto space-y-2.5">
+        <div className="flex-1 min-h-0 p-5 overflow-y-auto space-y-2.5">
           {tab === 'custom' ? (
             <form onSubmit={handleCustomSubmit} className="space-y-4">
               <div className="space-y-1.5">

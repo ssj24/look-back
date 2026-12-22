@@ -53,7 +53,7 @@ export function SortableSectionCard({
     <article
       ref={setNodeRef}
       style={style}
-      className={`${spanClass} group rounded-lg border border-dashed border-[var(--border-dash)] bg-[var(--bg-receipt)] p-3 transition-shadow ${
+      className={`${spanClass} group rounded-lg border border-dashed border-[var(--border-dash)] bg-[var(--receipt-surface)] p-3 transition-shadow ${
         isDragging ? 'opacity-70 shadow-lg z-20 ring-1 ring-[var(--ink-primary)]' : ''
       }`}
     >
