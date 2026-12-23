@@ -27,10 +27,10 @@
   --inset-dark: #1f1f24;
   --ink-light: #191917;
   --ink-dark: #f2f2ec;
-  --ink-sub-light: #595952;
-  --ink-sub-dark: #a1a1aa;
-  --ink-muted-light: #8a8a80;
-  --ink-muted-dark: #71717a;
+  --ink-sub-light: #4e4e47;
+  --ink-sub-dark: #c4c4cc;
+  --ink-muted-light: #63635b;
+  --ink-muted-dark: #a1a1aa;
   --dash-light: #c9c8be;
   --dash-dark: #383842;
   --border-light: #dcdbd1;
@@ -286,31 +286,7 @@ body {
   background: var(--scrim);
 }
 
-.holiday-snowflake {
-  position: absolute;
-  top: -12px;
-  border-radius: 9999px;
-  background: rgba(255, 252, 245, 0.92);
-  box-shadow: 0 0 6px rgba(255, 248, 232, 0.65);
-  animation-name: holiday-snowfall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes holiday-snowfall {
-  0% {
-    transform: translate3d(0, -10px, 0);
-  }
-  50% {
-    transform: translate3d(14px, 50vh, 0);
-  }
-  100% {
-    transform: translate3d(-10px, 105vh, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .holiday-snowflake,
   .window-snowflake {
     display: none;
   }

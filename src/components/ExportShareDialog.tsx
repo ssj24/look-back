@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { domToBlob, domToPng } from 'modern-screenshot';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
+  FileDown,
   FileText,
+  FileUp,
   Link2,
   Loader2,
   Share2,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import type {
@@ -15,13 +19,26 @@ import type {
   ExportThemeMode,
   ReceiptBoard,
 } from '../types/receipt';
-import { buildTextSummary, encodeShareUrl } from '../utils/share';
+import {
+  captureNodeToBlob,
+  captureNodeToPng,
+  copyNodeImageToClipboard,
+  downloadDataUrl,
+} from '../utils/capture';
+import {
+  buildTextSummary,
+  encodeShareUrl,
+  getExportSections,
+  sanitizeBoard,
+} from '../utils/share';
 import { ReceiptExportCanvas } from './ReceiptExportCanvas';
 
 interface ExportShareDialogProps {
   open: boolean;
   board: ReceiptBoard;
   onHideEmptyChange: (hide: boolean) => void;
+  onShowUrlChange: (show: boolean) => void;
+  onImportBoard: (board: ReceiptBoard) => void;
   onClose: () => void;
 }
 
@@ -29,19 +46,42 @@ export function ExportShareDialog({
   open,
   board,
   onHideEmptyChange,
+  onShowUrlChange,
+  onImportBoard,
   onClose,
 }: ExportShareDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const captureRef = useRef<HTMLDivElement>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [ratio, setRatio] = useState<ExportRatio>('poster');
   const [exportTheme, setExportTheme] = useState<ExportThemeMode>('auto');
+  const [moreOpen, setMoreOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [generatedDataUrl, setGeneratedDataUrl] = useState<string | null>(null);
   const [copiedType, setCopiedType] = useState<'link' | 'text' | 'image' | null>(
     null
   );
+  const [previewWidth, setPreviewWidth] = useState(450);
+
+  // Available sections (excluding sections explicitly hidden from export)
+  const candidateSections = useMemo(
+    () => getExportSections(board),
+    [board]
+  );
+
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+
+  // Initialize default summary selection when dialog opens or ratio switches
+  useEffect(() => {
+    if (!open) return;
+    const limit = ratio === 'feed' ? 3 : 4;
+    setSelectedIds(
+      new Set(candidateSections.slice(0, limit).map((s) => s.id))
+    );
+  }, [open, ratio, candidateSections]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -53,6 +93,26 @@ export function ExportShareDialog({
     } else if (!open && dialog.open) {
       dialog.close();
     }
+  }, [open]);
+
+  // Measure preview container width so narrow mobile screens scale cleanly without clipping
+  useEffect(() => {
+    if (!open) return;
+    const el = previewContainerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      setPreviewWidth(Math.max(240, el.clientWidth - 24));
+    };
+    update();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(update);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, [open]);
 
   // Safari fallback for closedby="any"
@@ -85,41 +145,47 @@ export function ExportShareDialog({
     };
   }, []);
 
+  const canvasBaseWidth = ratio === 'poster' ? 440 : 450;
+  const previewScale = Math.min(1, previewWidth / canvasBaseWidth);
+  const activeSelectedIds = ratio === 'poster' ? undefined : selectedIds;
+
   const flashCopied = (type: 'link' | 'text' | 'image', msg: string) => {
     setCopiedType(type);
     setStatusMsg(msg);
     window.setTimeout(() => setCopiedType(null), 2200);
   };
 
-  const capturePngDataUrl = async (): Promise<string | null> => {
-    const node = captureRef.current;
-    if (!node) return null;
-    if (document.fonts?.ready) {
-      await document.fonts.ready;
-    }
-    return domToPng(node, {
-      scale: 2,
-      fetch: { requestInit: { mode: 'cors' } },
+  const toggleSummarySection = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
     });
+    setGeneratedDataUrl(null);
   };
 
   const handleDownloadPng = async () => {
+    if (!captureRef.current) return;
     setBusy(true);
     setStatusMsg(null);
     try {
-      const dataUrl = await capturePngDataUrl();
-      if (!dataUrl) return;
+      const dataUrl = await captureNodeToPng(captureRef.current);
       setGeneratedDataUrl(dataUrl);
-
-      const link = document.createElement('a');
       const safeName = (board.nickname.trim() || 'lookback').replace(
         /[^\w가-힣-]/g,
         ''
       );
-      link.download = `${safeName}-${board.year}-${board.nextYear}-receipt.png`;
-      link.href = dataUrl;
-      link.click();
-      setStatusMsg('PNG 이미지를 저장했습니다. (iOS는 아래 이미지를 길게 눌러 저장할 수 있어요)');
+      downloadDataUrl(
+        dataUrl,
+        `${safeName}-${board.year}-${board.nextYear}-${ratio}.png`
+      );
+      setStatusMsg(
+        'PNG 이미지를 저장했습니다. (모바일에서 저장이 안 되면 아래 이미지를 길게 눌러 저장하세요)'
+      );
     } catch {
       setStatusMsg('이미지 생성 중 오류가 발생했습니다. 다시 시도해주세요.');
     } finally {
@@ -128,38 +194,28 @@ export function ExportShareDialog({
   };
 
   const handleNativeShare = async () => {
+    if (!captureRef.current) return;
     setBusy(true);
     setStatusMsg(null);
     try {
-      const node = captureRef.current;
-      if (!node) return;
-      if (document.fonts?.ready) {
-        await document.fonts.ready;
-      }
-      const blob = await domToBlob(node, { scale: 2, type: 'image/png' });
-      if (!blob) throw new Error('Failed to create image blob');
-
+      const blob = await captureNodeToBlob(captureRef.current);
       const file = new File(
         [blob],
-        `lookback-${board.year}-${board.nextYear}-receipt.png`,
+        `lookback-${board.year}-${board.nextYear}-${ratio}.png`,
         { type: 'image/png' }
       );
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: `${board.year} → ${board.nextYear} 연말 영수증`,
-          text: '나의 연말 회고 & 새해 계획 영수증',
+          title: `${board.year} 연말 정산 영수증`,
+          text: `나의 ${board.year} 연말 정산 영수증 & ${board.nextYear} 새해 주문서`,
           files: [file],
         });
         setStatusMsg('공유를 완료했습니다.');
       } else {
-        // Fallback: download PNG
         const url = URL.createObjectURL(blob);
         setGeneratedDataUrl(url);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.name;
-        a.click();
+        downloadDataUrl(url, file.name);
         setStatusMsg(
           '이 브라우저는 파일 직접 공유를 지원하지 않아 PNG로 저장했습니다.'
         );
@@ -174,22 +230,16 @@ export function ExportShareDialog({
   };
 
   const handleCopyImage = async () => {
+    if (!captureRef.current) return;
     setBusy(true);
     setStatusMsg(null);
     try {
-      const node = captureRef.current;
-      if (!node) return;
-      if (document.fonts?.ready) await document.fonts.ready;
-      const blob = await domToBlob(node, { scale: 2, type: 'image/png' });
-      if (!blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
-        throw new Error('Clipboard image not supported');
-      }
-      await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': blob }),
-      ]);
+      await copyNodeImageToClipboard(captureRef.current);
       flashCopied('image', '영수증 이미지를 클립보드에 복사했습니다.');
     } catch {
-      setStatusMsg('이미지 복사를 지원하지 않는 브라우저입니다. PNG 저장을 이용해주세요.');
+      setStatusMsg(
+        '이미지 복사를 지원하지 않는 브라우저입니다. PNG 저장을 이용해주세요.'
+      );
     } finally {
       setBusy(false);
     }
@@ -197,9 +247,9 @@ export function ExportShareDialog({
 
   const handleCopyShareLink = async () => {
     try {
-      const url = encodeShareUrl(board);
+      const url = encodeShareUrl(board, activeSelectedIds);
       await navigator.clipboard.writeText(url);
-      flashCopied('link', '읽기 전용 공유 링크를 복사했습니다! (서버 저장 없음)');
+      flashCopied('link', '읽기 전용 공유 링크를 복사했습니다!');
     } catch {
       setStatusMsg('링크 복사에 실패했습니다.');
     }
@@ -207,11 +257,40 @@ export function ExportShareDialog({
 
   const handleCopyText = async () => {
     try {
-      const summary = buildTextSummary(board);
+      const summary = buildTextSummary(board, activeSelectedIds);
       await navigator.clipboard.writeText(summary);
       flashCopied('text', '텍스트 요약을 클립보드에 복사했습니다.');
     } catch {
       setStatusMsg('텍스트 복사에 실패했습니다.');
+    }
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(board, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    downloadDataUrl(url, `lookback-${board.year}-backup.json`);
+    URL.revokeObjectURL(url);
+    setStatusMsg('JSON 백업 파일을 내려받았습니다.');
+  };
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const clean = sanitizeBoard(parsed);
+      if (!clean) {
+        setStatusMsg('올바른 Look Back 백업 JSON 파일이 아닙니다.');
+        return;
+      }
+      onImportBoard(clean);
+      setStatusMsg('백업 파일을 성공적으로 불러왔습니다.');
+    } catch {
+      setStatusMsg('JSON 파일을 읽는 중 오류가 발생했습니다.');
     }
   };
 
@@ -237,48 +316,49 @@ export function ExportShareDialog({
               미리보기 · 이미지 저장 &amp; 공유
             </h1>
             <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
-              라이트/다크 영수증 테마와 비율을 고른 뒤 바로 저장하거나 공유하세요
+              비율과 테마를 고른 뒤 바로 저장하거나 공유하세요
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="p-1.5 rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-inset)] cursor-pointer"
+            className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-md text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-inset)] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Controls Bar */}
-        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ['poster', '긴 영수증'],
-                ['story', '스토리 9:16'],
-                ['feed', '피드 4:5'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setRatio(key);
-                  setGeneratedDataUrl(null);
-                }}
-                className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
-                  ratio === key
-                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-                    : 'bg-[var(--bg-inset)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] space-y-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['poster', '긴 영수증'],
+                  ['story', '스토리 9:16'],
+                  ['feed', '피드 4:5'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={ratio === key}
+                  onClick={() => {
+                    setRatio(key);
+                    setGeneratedDataUrl(null);
+                  }}
+                  className={`min-h-8 px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                    ratio === key
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
+                      : 'bg-[var(--bg-inset)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-md border border-[var(--border-solid)] overflow-hidden">
               {(
                 [
@@ -290,11 +370,12 @@ export function ExportShareDialog({
                 <button
                   key={mode}
                   type="button"
+                  aria-pressed={exportTheme === mode}
                   onClick={() => {
                     setExportTheme(mode);
                     setGeneratedDataUrl(null);
                   }}
-                  className={`px-2 py-1 text-xs cursor-pointer ${
+                  className={`min-h-8 px-2.5 py-1 text-xs cursor-pointer ${
                     exportTheme === mode
                       ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] font-semibold'
                       : 'bg-[var(--bg-receipt)] text-[var(--ink-secondary)]'
@@ -304,8 +385,11 @@ export function ExportShareDialog({
                 </button>
               ))}
             </div>
+          </div>
 
-            <label className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] cursor-pointer select-none">
+          {/* Options checkboxes */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[var(--ink-secondary)]">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={board.hideEmptyInExport}
@@ -314,112 +398,235 @@ export function ExportShareDialog({
               />
               빈 섹션 숨김
             </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={board.showServiceUrlInExport}
+                onChange={(e) => onShowUrlChange(e.target.checked)}
+                className="cursor-pointer"
+              />
+              하단 서비스 주소 표시
+            </label>
           </div>
+
+          {/* Summary card section picker for fixed Story / Feed ratios */}
+          {ratio !== 'poster' && (
+            <div className="pt-2 border-t border-dashed border-[var(--border-dash)] space-y-1.5">
+              <div className="text-[11px] text-[var(--ink-secondary)]">
+                {ratio === 'story' ? '9:16 스토리' : '4:5 피드'} 요약 카드에 담을 섹션 선택 (3~4개 추천):
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {candidateSections.map((sec) => {
+                  const active = selectedIds.has(sec.id);
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleSummarySection(sec.id)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition ${
+                        active
+                          ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] border-transparent'
+                          : 'bg-[var(--bg-inset)] text-[var(--ink-secondary)] border-[var(--border-solid)]'
+                      }`}
+                    >
+                      {sec.title}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] bg-[var(--bg-inset)]/60 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
-          >
-            {busy ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Download className="w-3.5 h-3.5" />
-            )}
-            이미지 저장 (PNG)
-          </button>
+        {/* Primary Action Buttons + Collapsible "More" */}
+        <div className="shrink-0 px-5 py-3 border-b border-[var(--border-solid)] bg-[var(--bg-inset)]/60 space-y-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleDownloadPng}
+              className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            >
+              {busy ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              이미지 저장 (PNG)
+            </button>
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleNativeShare}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            이미지 공유
-          </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleNativeShare}
+              className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
+            >
+              <Share2 className="w-4 h-4" />
+              이미지 공유
+            </button>
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleCopyImage}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
-          >
-            {copiedType === 'image' ? (
-              <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
-            ) : (
-              <Copy className="w-3.5 h-3.5" />
-            )}
-            이미지 복사
-          </button>
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((v) => !v)}
+              className="min-h-10 inline-flex items-center gap-1 px-3 py-2 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer shrink-0"
+            >
+              <span>더보기</span>
+              {moreOpen ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={handleCopyShareLink}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
-          >
-            {copiedType === 'link' ? (
-              <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
-            ) : (
-              <Link2 className="w-3.5 h-3.5" />
-            )}
-            링크 공유 복사
-          </button>
+          {moreOpen && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleCopyImage}
+                className="min-h-8 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
+              >
+                {copiedType === 'image' ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                이미지 복사
+              </button>
 
-          <button
-            type="button"
-            onClick={handleCopyText}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
-          >
-            {copiedType === 'text' ? (
-              <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
-            ) : (
-              <FileText className="w-3.5 h-3.5" />
-            )}
-            텍스트 복사
-          </button>
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="min-h-8 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
+              >
+                {copiedType === 'link' ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5" />
+                )}
+                링크 공유 복사
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyText}
+                className="min-h-8 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
+              >
+                {copiedType === 'text' ? (
+                  <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
+                ) : (
+                  <FileText className="w-3.5 h-3.5" />
+                )}
+                텍스트 복사
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportJson}
+                className="min-h-8 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
+              >
+                <FileDown className="w-3.5 h-3.5" />
+                JSON 백업
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="min-h-8 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] hover:border-[var(--ink-primary)] cursor-pointer"
+              >
+                <FileUp className="w-3.5 h-3.5" />
+                JSON 복원
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportJson}
+                className="hidden"
+              />
+            </div>
+          )}
         </div>
 
         {statusMsg && (
           <div
             role="status"
             aria-live="polite"
-            className="px-5 py-2 text-xs font-medium text-[var(--accent)] bg-[var(--bg-inset)] border-b border-[var(--border-solid)]"
+            className="shrink-0 px-5 py-2 text-xs font-medium text-[var(--accent)] bg-[var(--bg-inset)] border-b border-[var(--border-solid)]"
           >
             {statusMsg}
           </div>
         )}
 
-        {/* Preview Stage */}
-        <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto bg-[var(--bg-desk)] flex flex-col items-center gap-4">
-          <div className="overflow-x-auto max-w-full">
-            <div ref={captureRef} className="inline-block">
+        {/* Auto-scaled Preview Stage (fits mobile 390px cleanly without horizontal cutoff) */}
+        <div
+          ref={previewContainerRef}
+          className="flex-1 min-h-0 p-3 sm:p-5 overflow-y-auto bg-[var(--bg-desk)] flex flex-col items-center gap-4"
+        >
+          <div
+            style={{
+              width: `${Math.round(canvasBaseWidth * previewScale)}px`,
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                width: `${canvasBaseWidth}px`,
+                transform: `scale(${previewScale})`,
+                transformOrigin: 'top left',
+              }}
+            >
               <ReceiptExportCanvas
                 board={board}
                 ratio={ratio}
                 themeMode={exportTheme}
+                selectedSectionIds={activeSelectedIds}
               />
             </div>
           </div>
 
           {generatedDataUrl && (
             <div className="w-full max-w-md text-center space-y-2 pt-3 border-t border-dashed border-[var(--border-dash)]">
-              <p className="text-xs text-[var(--ink-secondary)]">
-                모바일 Safari 등에서 자동 저장이 안 될 경우 아래 이미지를 길게 눌러 사진첩에 저장하세요.
+              <p className="text-xs text-[#f2ece0]">
+                모바일 Safari·카카오톡 등에서 자동 저장이 안 될 경우 아래 이미지를 길게 눌러 사진첩에 저장하세요.
               </p>
               <img
                 src={generatedDataUrl}
                 alt="생성된 연말 영수증 이미지"
-                className="max-w-full mx-auto rounded-lg border border-[var(--border-solid)]"
+                className="max-w-full mx-auto rounded-lg border border-white/20"
               />
             </div>
           )}
         </div>
+
+        {/* Privacy Notice Footer (2-2) */}
+        <div className="shrink-0 px-5 py-2.5 border-t border-[var(--border-solid)] bg-[var(--bg-receipt)] flex items-center justify-center gap-1.5 text-[11px] text-[var(--ink-secondary)]">
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>
+            작성한 내용은 서버에 저장되지 않고 내 브라우저에만 안전하게 보관됩니다.
+          </span>
+        </div>
       </div>
+
+      {/* Off-screen unscaled capture node for crisp 2x native PNG export */}
+      {open && (
+        <div
+          aria-hidden="true"
+          className="fixed -left-[9999px] top-0 pointer-events-none"
+        >
+          <div ref={captureRef} className="inline-block">
+            <ReceiptExportCanvas
+              board={board}
+              ratio={ratio}
+              themeMode={exportTheme}
+              selectedSectionIds={activeSelectedIds}
+            />
+          </div>
+        </div>
+      )}
     </dialog>
   );
 }

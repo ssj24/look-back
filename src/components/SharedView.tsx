@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { domToPng } from 'modern-screenshot';
 import { Download, Moon, PenLine, Sun } from 'lucide-react';
 import type { ReceiptBoard } from '../types/receipt';
+import { captureNodeToPng, downloadDataUrl } from '../utils/capture';
 import type { ResolvedColorScheme } from '../utils/theme';
 import { HolidayBackdrop } from './HolidayBackdrop';
 import { ReceiptExportCanvas } from './ReceiptExportCanvas';
@@ -21,17 +21,20 @@ export function SharedView({
 }: SharedViewProps) {
   const captureRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSave = async () => {
     if (!captureRef.current) return;
     setSaving(true);
+    setErrorMsg(null);
     try {
-      if (document.fonts?.ready) await document.fonts.ready;
-      const dataUrl = await domToPng(captureRef.current, { scale: 2 });
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `lookback-${board.year}-${board.nextYear}-shared.png`;
-      a.click();
+      const dataUrl = await captureNodeToPng(captureRef.current);
+      downloadDataUrl(
+        dataUrl,
+        `lookback-${board.year}-${board.nextYear}-shared.png`
+      );
+    } catch {
+      setErrorMsg('이미지 저장에 실패했습니다. 잠시 후 다시 시도해주세요.');
     } finally {
       setSaving(false);
     }
@@ -50,7 +53,7 @@ export function SharedView({
               type="button"
               onClick={onToggleColorScheme}
               aria-label="다크모드 전환"
-              className="p-1.5 rounded-md bg-[var(--bg-receipt)] border border-[var(--border-solid)] cursor-pointer"
+              className="min-w-9 min-h-9 inline-flex items-center justify-center rounded-md bg-[var(--bg-receipt)] text-[var(--ink-primary)] border border-[var(--border-solid)] cursor-pointer"
             >
               {colorScheme === 'dark' ? (
                 <Sun className="w-4 h-4" />
@@ -62,7 +65,7 @@ export function SharedView({
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] border border-[var(--border-solid)] cursor-pointer"
+              className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-receipt)] text-[var(--ink-primary)] border border-[var(--border-solid)] disabled:opacity-50 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               PNG 저장
@@ -70,7 +73,7 @@ export function SharedView({
             <button
               type="button"
               onClick={onCreateOwn}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] cursor-pointer"
+              className="min-h-9 inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] cursor-pointer"
             >
               <PenLine className="w-3.5 h-3.5" />
               나도 만들기
@@ -78,6 +81,15 @@ export function SharedView({
           </div>
         </div>
       </header>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="relative z-20 mx-auto mt-3 px-4 py-2 rounded-full bg-red-900/85 text-white text-xs border border-red-400/30"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center py-10 px-3 overflow-x-auto">
         <div ref={captureRef}>

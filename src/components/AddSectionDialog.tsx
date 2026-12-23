@@ -144,6 +144,7 @@ export function AddSectionDialog({
             <button
               key={key}
               type="button"
+              aria-pressed={tab === key}
               onClick={() => setTab(key)}
               className={`shrink-0 px-3 py-1.5 rounded-full text-xs leading-none font-medium cursor-pointer transition ${
                 tab === key

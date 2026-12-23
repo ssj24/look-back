@@ -3,7 +3,7 @@ import type {
   ExportThemeMode,
   ReceiptBoard,
 } from '../types/receipt';
-import { isSectionEmpty } from '../utils/share';
+import { getExportSections } from '../utils/share';
 import { ExportHolidayFrame } from './HolidayBackdrop';
 import { ReceiptPaper } from './ReceiptPaper';
 import { SectionPreviewBody } from './SectionPreviewBody';
@@ -12,16 +12,20 @@ interface ReceiptExportCanvasProps {
   board: ReceiptBoard;
   ratio: ExportRatio;
   themeMode: ExportThemeMode;
+  selectedSectionIds?: Set<string>;
 }
 
 export function ReceiptExportCanvas({
   board,
   ratio,
   themeMode,
+  selectedSectionIds,
 }: ReceiptExportCanvasProps) {
-  const visibleSections = board.hideEmptyInExport
-    ? board.sections.filter((s) => !isSectionEmpty(s))
-    : board.sections;
+  const isFixedFrame = ratio === 'story' || ratio === 'feed';
+  const visibleSections = getExportSections(
+    board,
+    isFixedFrame ? selectedSectionIds : undefined
+  );
 
   const themeClass =
     themeMode === 'light'
@@ -30,11 +34,13 @@ export function ReceiptExportCanvas({
         ? 'receipt-force-dark'
         : '';
 
+  // Exact target aspect ratios:
+  // story = 450 x 800 (9:16), feed = 450 x 562 (4:5), poster = 440 x auto
   const wrapperRatioClass =
     ratio === 'story'
-      ? 'w-[420px] min-h-[746px] flex flex-col justify-center px-6 pt-11 pb-8'
+      ? 'w-[450px] h-[800px] flex flex-col justify-center px-6 py-8'
       : ratio === 'feed'
-        ? 'w-[440px] min-h-[550px] flex flex-col justify-center px-6 pt-10 pb-7'
+        ? 'w-[450px] h-[562px] flex flex-col justify-center px-6 py-6'
         : 'w-[440px] px-6 pt-10 pb-7';
 
   return (
@@ -48,24 +54,33 @@ export function ReceiptExportCanvas({
           nextYear={board.nextYear}
           nickname={board.nickname}
           orderNo={board.orderNo}
+          createdDate={board.createdDate}
           sectionCount={visibleSections.length}
           editableHeader={false}
           translucent
+          compact={isFixedFrame}
+          showServiceUrl={board.showServiceUrlInExport}
         >
           {visibleSections.length === 0 ? (
-            <div className="py-10 text-center font-receipt text-xs text-[var(--ink-muted)]">
-              작성된 섹션이 없습니다.
+            <div className="py-8 text-center font-receipt text-xs text-[var(--ink-muted)]">
+              표시할 섹션이 없습니다.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
+            <div
+              className={`grid grid-cols-2 ${
+                isFixedFrame ? 'gap-2.5' : 'gap-3'
+              }`}
+            >
               {visibleSections.map((section) => (
                 <section
                   key={section.id}
                   className={`${
                     section.colSpan === 2 ? 'col-span-2' : 'col-span-1'
-                  } pb-3 border-b border-dashed border-[var(--border-dash)] last:border-b-0 last:pb-0`}
+                  } ${
+                    isFixedFrame ? 'pb-2' : 'pb-3'
+                  } border-b border-dashed border-[var(--border-dash)] last:border-b-0 last:pb-0`}
                 >
-                  <div className="mb-1.5">
+                  <div className="mb-1">
                     <h2 className="text-xs font-bold tracking-tight text-[var(--ink-primary)]">
                       {section.title}
                     </h2>

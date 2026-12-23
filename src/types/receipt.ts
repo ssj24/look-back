@@ -41,6 +41,7 @@ export interface RatingData {
   score: number;
   maxScore: number;
   note: string;
+  touched?: boolean;
 }
 
 export interface AwardsData {
@@ -72,6 +73,7 @@ export interface SectionItem {
   title: string;
   subtitle?: string;
   colSpan: 1 | 2;
+  hiddenInExport?: boolean;
   data: SectionData;
 }
 
@@ -92,8 +94,10 @@ export interface ReceiptBoard {
   nextYear: number;
   nickname: string;
   orderNo: string;
+  createdDate: string;
   sections: SectionItem[];
   hideEmptyInExport: boolean;
+  showServiceUrlInExport: boolean;
 }
 
 export type ExportRatio = 'poster' | 'story' | 'feed';

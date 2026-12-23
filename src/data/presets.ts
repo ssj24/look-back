@@ -36,7 +36,7 @@ export const SECTION_PRESETS: SectionPreset[] = [
     subtitle: '올해 나에게 주는 점수',
     defaultColSpan: 1,
     isDefault: true,
-    createData: () => ({ score: 85, maxScore: 100, note: '' }),
+    createData: () => ({ score: 85, maxScore: 100, note: '', touched: false }),
   },
   {
     presetId: 'awards',
@@ -164,7 +164,6 @@ export const SECTION_PRESETS: SectionPreset[] = [
     title: '2027 월별 목표',
     subtitle: '1월~12월 달별로 이루고 싶은 목표',
     defaultColSpan: 2,
-    isDefault: true,
     createData: () => ({
       rows: Array.from({ length: 12 }, (_, i) => ({
         label: `${i + 1}월`,
@@ -265,6 +264,7 @@ export function createSectionFromPreset(preset: SectionPreset): SectionItem {
     title: preset.title,
     subtitle: preset.subtitle,
     colSpan: preset.defaultColSpan,
+    hiddenInExport: false,
     data: preset.createData(),
   };
 }
@@ -284,6 +284,7 @@ export function createSampleSections(): SectionItem[] {
       title: '올해 한 줄 요약',
       subtitle: '2026년을 한 문장으로 정리한다면?',
       colSpan: 2,
+      hiddenInExport: false,
       data: { text: '새로운 도전을 미루지 않고 끝까지 완주해낸 한 해' },
     },
     {
@@ -295,6 +296,7 @@ export function createSampleSections(): SectionItem[] {
       title: '올해 키워드',
       subtitle: '나를 대표하는 키워드 3~5개',
       colSpan: 1,
+      hiddenInExport: false,
       data: { tags: ['성장', '러닝', '여유', '기록'] },
     },
     {
@@ -306,7 +308,13 @@ export function createSampleSections(): SectionItem[] {
       title: '2026 만족도',
       subtitle: '올해 나에게 주는 점수',
       colSpan: 1,
-      data: { score: 88, maxScore: 100, note: '건강과 일의 균형을 조금씩 찾았다' },
+      hiddenInExport: false,
+      data: {
+        score: 88,
+        maxScore: 100,
+        note: '건강과 일의 균형을 조금씩 찾았다',
+        touched: true,
+      },
     },
     {
       id: 'sample-awards',
@@ -317,6 +325,7 @@ export function createSampleSections(): SectionItem[] {
       title: '2026 취향',
       subtitle: '올해의 노래 · 책/영화 · 장소 · 베스트 소비',
       colSpan: 2,
+      hiddenInExport: false,
       data: {
         rows: [
           { label: '올해의 노래', value: 'Love wins all' },
@@ -335,6 +344,7 @@ export function createSampleSections(): SectionItem[] {
       title: '가장 잘한 일',
       subtitle: '올해 스스로를 칭찬해주고 싶은 일들',
       colSpan: 2,
+      hiddenInExport: false,
       data: {
         checkable: false,
         items: [
@@ -353,6 +363,7 @@ export function createSampleSections(): SectionItem[] {
       title: '2027 테마',
       subtitle: '내년을 관통하는 한 단어 또는 슬로건',
       colSpan: 2,
+      hiddenInExport: false,
       data: { text: '깊은 몰입과 다정한 여유' },
     },
     {
@@ -364,34 +375,9 @@ export function createSampleSections(): SectionItem[] {
       title: '2027년 12월의 나에게',
       subtitle: '1년 뒤 이 영수증을 다시 볼 나에게 남기는 한 마디',
       colSpan: 2,
+      hiddenInExport: false,
       data: {
         text: '완벽하지 않아도 괜찮아. 올 한 해도 네 속도대로 잘 걸어왔을 거라 믿어. 따뜻한 코코아 한 잔 마시면서 스스로를 꼭 칭찬해주길!',
-      },
-    },
-    {
-      id: 'sample-monthly-goals',
-      presetId: 'monthly-goals',
-      category: 'plan',
-      type: 'awards',
-      code: '2027-03',
-      title: '2027 월별 목표',
-      subtitle: '1월~12월 달별로 이루고 싶은 목표',
-      colSpan: 2,
-      data: {
-        rows: [
-          { label: '1월', value: '새해 루틴 세팅 & 건강검진 예약' },
-          { label: '2월', value: '책 2권 완독하기' },
-          { label: '3월', value: '봄 10km 마라톤 참가' },
-          { label: '4월', value: '벚꽃 사진 기록 남기기' },
-          { label: '5월', value: '사이드 프로젝트 v2 출시' },
-          { label: '6월', value: '상반기 중간 회고 작성' },
-          { label: '7월', value: '여름 휴가 다녀오기' },
-          { label: '8월', value: '수영 또는 필라테스 시작' },
-          { label: '9월', value: '가을 독서 모임 참여' },
-          { label: '10월', value: '하프 마라톤 완주 도전' },
-          { label: '11월', value: '연말 선물 리스트 준비' },
-          { label: '12월', value: '2027 연말 정산 영수증 쓰기' },
-        ],
       },
     },
   ];
