@@ -307,7 +307,7 @@ export function ExportShareDialog({
       }}
       className="m-auto w-[calc(100%-1.5rem)] max-w-2xl rounded-xl p-0 shadow-2xl"
     >
-      <div className="flex flex-col max-h-[90vh]">
+      <div className="flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-dashed border-[var(--border-dash)]">
           <div>
@@ -575,12 +575,12 @@ export function ExportShareDialog({
         {/* Auto-scaled Preview Stage (fits mobile 390px cleanly without horizontal cutoff) */}
         <div
           ref={previewContainerRef}
-          className="flex-1 min-h-0 p-3 sm:p-5 overflow-y-auto bg-[var(--bg-desk)] flex flex-col items-center gap-4"
+          className="flex-1 min-h-0 p-3 sm:p-5 overflow-y-auto overscroll-contain bg-[var(--bg-desk)] flex flex-col items-center gap-4"
         >
           <div
+            className="shrink-0"
             style={{
               width: `${Math.round(canvasBaseWidth * previewScale)}px`,
-              overflow: 'hidden',
             }}
           >
             <div
@@ -600,7 +600,7 @@ export function ExportShareDialog({
           </div>
 
           {generatedDataUrl && (
-            <div className="w-full max-w-md text-center space-y-2 pt-3 border-t border-dashed border-[var(--border-dash)]">
+            <div className="shrink-0 w-full max-w-md text-center space-y-2 pt-3 border-t border-dashed border-[var(--border-dash)]">
               <p className="text-xs text-[#f2ece0]">
                 모바일 Safari·카카오톡 등에서 자동 저장이 안 될 경우 아래 이미지를 길게 눌러 사진첩에 저장하세요.
               </p>
