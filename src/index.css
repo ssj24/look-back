@@ -170,29 +170,9 @@ body {
     monospace;
 }
 
-/* Receipt zig-zag sawtooth edge */
+/* Translucent receipt surface override */
 .receipt-glass-mode {
   --receipt-surface: var(--bg-receipt-glass);
-}
-
-.receipt-tooth-top {
-  height: 10px;
-  width: 100%;
-  background:
-    linear-gradient(-45deg, var(--receipt-surface) 5px, transparent 0),
-    linear-gradient(45deg, var(--receipt-surface) 5px, transparent 0);
-  background-repeat: repeat-x;
-  background-size: 10px 10px;
-}
-
-.receipt-tooth-bottom {
-  height: 10px;
-  width: 100%;
-  background:
-    linear-gradient(135deg, var(--receipt-surface) 5px, transparent 0),
-    linear-gradient(-135deg, var(--receipt-surface) 5px, transparent 0);
-  background-repeat: repeat-x;
-  background-size: 10px 10px;
 }
 
 /* Aspect-locked 16:9 cover stage matching object-cover so window snow aligns cleanly */

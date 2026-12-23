@@ -51,6 +51,31 @@ function ReceiptBarcode({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const TEETH_COUNT = 28;
+const TOOTH_HEIGHT = 5;
+
+const RECEIPT_CLIP_PATH = (() => {
+  const pts: string[] = [];
+  const step = 100 / TEETH_COUNT;
+  // Top zigzag edge: left -> right
+  pts.push(`0% ${TOOTH_HEIGHT}px`);
+  for (let i = 0; i < TEETH_COUNT; i++) {
+    const peak = ((i + 0.5) * step).toFixed(3);
+    const valley = ((i + 1) * step).toFixed(3);
+    pts.push(`${peak}% 0px`);
+    pts.push(`${valley}% ${TOOTH_HEIGHT}px`);
+  }
+  // Bottom zigzag edge: right -> left
+  pts.push(`100% calc(100% - ${TOOTH_HEIGHT}px)`);
+  for (let i = TEETH_COUNT; i > 0; i--) {
+    const peak = ((i - 0.5) * step).toFixed(3);
+    const valley = ((i - 1) * step).toFixed(3);
+    pts.push(`${peak}% 100%`);
+    pts.push(`${valley}% calc(100% - ${TOOTH_HEIGHT}px)`);
+  }
+  return `polygon(${pts.join(', ')})`;
+})();
+
 export function ReceiptPaper({
   year,
   nextYear,
@@ -72,13 +97,11 @@ export function ReceiptPaper({
         translucent ? 'receipt-glass-mode' : ''
       } ${className}`}
     >
-      <div className="receipt-tooth-top" aria-hidden="true" />
       <div
+        style={{ clipPath: RECEIPT_CLIP_PATH }}
         className={`bg-[var(--receipt-surface)] text-[var(--ink-primary)] ${
-          compact ? 'px-4 py-3.5' : 'px-4 sm:px-6 py-5'
-        } border-x border-[var(--border-solid)] ${
-          translucent ? 'backdrop-blur-md' : ''
-        }`}
+          compact ? 'px-4 py-5' : 'px-4 sm:px-6 py-7'
+        } ${translucent ? 'backdrop-blur-md' : ''}`}
       >
         {/* Receipt Top Header */}
         <header
@@ -166,7 +189,6 @@ export function ReceiptPaper({
           </div>
         </footer>
       </div>
-      <div className="receipt-tooth-bottom" aria-hidden="true" />
     </div>
   );
 }
