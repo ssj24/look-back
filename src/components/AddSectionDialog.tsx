@@ -23,6 +23,7 @@ const CUSTOM_TYPES: { value: SectionType; label: string }[] = [
   { value: 'awards', label: '항목 · 값 표' },
   { value: 'two-column', label: '2단 비교' },
   { value: 'rating', label: '점수 슬라이더' },
+  { value: 'balance', label: '영역별 밸런스 차트' },
 ];
 
 export function AddSectionDialog({

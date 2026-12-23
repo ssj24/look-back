@@ -60,6 +60,7 @@ export function ReceiptExportCanvas({
           translucent
           compact={isFixedFrame}
           showServiceUrl={board.showServiceUrlInExport}
+          showStamp={board.showStampInExport}
         >
           {visibleSections.length === 0 ? (
             <div className="py-8 text-center font-receipt text-xs text-[var(--ink-muted)]">

@@ -1,5 +1,6 @@
 import type {
   AwardsData,
+  BalanceData,
   ListData,
   LongTextData,
   RatingData,
@@ -83,6 +84,123 @@ export function SectionPreviewBody({ section }: SectionPreviewBodyProps) {
               {data.note.trim()}
             </p>
           )}
+        </div>
+      );
+    }
+
+    case 'balance': {
+      const data = section.data as BalanceData;
+      const items = data.items;
+      const count = items.length;
+      if (count < 3) {
+        return <span className="text-xs text-[var(--ink-muted)]">—</span>;
+      }
+
+      const cx = 80;
+      const cy = 74;
+      const maxR = 46;
+      const pointAt = (index: number, ratio: number) => {
+        const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+        return {
+          x: cx + Math.cos(angle) * maxR * ratio,
+          y: cy + Math.sin(angle) * maxR * ratio,
+        };
+      };
+
+      const polygonPoints = (ratio: number) =>
+        items
+          .map((_, i) => {
+            const p = pointAt(i, ratio);
+            return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+          })
+          .join(' ');
+
+      const dataPoints = items
+        .map((it, i) => {
+          const p = pointAt(i, Math.max(0.15, it.score / 5));
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        })
+        .join(' ');
+
+      return (
+        <div className="flex items-center gap-3">
+          <svg
+            viewBox="0 0 160 148"
+            className="w-36 h-32 shrink-0"
+            aria-label={`${section.title} 레이더 차트`}
+          >
+            {/* Concentric guide rings */}
+            {[0.2, 0.4, 0.6, 0.8, 1].map((lvl) => (
+              <polygon
+                key={lvl}
+                points={polygonPoints(lvl)}
+                fill="none"
+                stroke="var(--border-dash)"
+                strokeWidth="0.8"
+                strokeDasharray={lvl === 1 ? undefined : '2 2'}
+              />
+            ))}
+            {/* Radial axes */}
+            {items.map((_, i) => {
+              const p = pointAt(i, 1);
+              return (
+                <line
+                  key={i}
+                  x1={cx}
+                  y1={cy}
+                  x2={p.x}
+                  y2={p.y}
+                  stroke="var(--border-dash)"
+                  strokeWidth="0.7"
+                />
+              );
+            })}
+            {/* Data polygon */}
+            <polygon
+              points={dataPoints}
+              fill="var(--accent)"
+              fillOpacity="0.22"
+              stroke="var(--accent)"
+              strokeWidth="1.8"
+            />
+            {/* Vertex dots & labels */}
+            {items.map((it, i) => {
+              const dp = pointAt(i, Math.max(0.15, it.score / 5));
+              const lp = pointAt(i, 1.3);
+              return (
+                <g key={i}>
+                  <circle cx={dp.x} cy={dp.y} r="2.6" fill="var(--accent)" />
+                  <text
+                    x={lp.x}
+                    y={lp.y}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
+                    fill="var(--ink-secondary)"
+                    fontSize="8.5"
+                    fontWeight="600"
+                  >
+                    {it.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          <div className="flex-1 min-w-0 space-y-1 text-xs">
+            {items.map((it, idx) => (
+              <div
+                key={idx}
+                className="flex items-center justify-between gap-2"
+              >
+                <span className="truncate text-[var(--ink-secondary)]">
+                  {it.label}
+                </span>
+                <span className="font-receipt font-bold tabular-nums shrink-0">
+                  {it.score}/5
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       );
     }

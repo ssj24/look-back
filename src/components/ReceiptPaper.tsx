@@ -11,6 +11,7 @@ interface ReceiptPaperProps {
   translucent?: boolean;
   compact?: boolean;
   showServiceUrl?: boolean;
+  showStamp?: boolean;
   onNicknameChange?: (val: string) => void;
   children: ReactNode;
   className?: string;
@@ -76,6 +77,33 @@ const RECEIPT_CLIP_PATH = (() => {
   return `polygon(${pts.join(', ')})`;
 })();
 
+function VintageStamp({
+  year,
+  compact = false,
+}: {
+  year: number;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none inline-flex flex-col items-center justify-center rounded-full border-2 border-[var(--danger)] text-[var(--danger)] opacity-75 -rotate-12 ${
+        compact ? 'w-14 h-14' : 'w-[68px] h-[68px]'
+      }`}
+    >
+      <div className="w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full border border-dashed border-[var(--danger)] flex flex-col items-center justify-center leading-none px-1">
+        <span className="font-receipt text-[8px] font-bold tracking-[0.14em] uppercase">
+          SETTLED
+        </span>
+        <span className="font-receipt text-[11px] font-bold tracking-wider my-0.5">
+          {year}
+        </span>
+        <span className="text-[8px] font-bold tracking-tight">정산 완료</span>
+      </div>
+    </div>
+  );
+}
+
 export function ReceiptPaper({
   year,
   nextYear,
@@ -87,6 +115,7 @@ export function ReceiptPaper({
   translucent = false,
   compact = false,
   showServiceUrl = true,
+  showStamp = true,
   onNicknameChange,
   children,
   className = '',
@@ -173,10 +202,15 @@ export function ReceiptPaper({
             </div>
           )}
           <div
-            className={`${
+            className={`relative ${
               compact ? 'pt-2 space-y-1' : 'pt-3 space-y-1.5'
             } border-t border-dashed border-[var(--border-dash)]`}
           >
+            {showStamp && (
+              <div className="absolute right-0 -top-6 sm:right-1 sm:-top-7">
+                <VintageStamp year={year} compact={compact} />
+              </div>
+            )}
             <ReceiptBarcode compact={compact} />
             <div className="font-receipt text-[11px] tracking-[0.16em] text-[var(--ink-secondary)]">
               THANK YOU FOR {year} · HELLO {nextYear}

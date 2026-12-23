@@ -1,6 +1,7 @@
 import LZString from 'lz-string';
 import type {
   AwardsData,
+  BalanceData,
   ListData,
   LongTextData,
   RatingData,
@@ -21,6 +22,7 @@ const VALID_TYPES = new Set<SectionType>([
   'list',
   'tags',
   'rating',
+  'balance',
   'awards',
   'two-column',
 ]);
@@ -53,6 +55,10 @@ export function isSectionEmpty(section: SectionItem): boolean {
     case 'rating': {
       const r = section.data as RatingData;
       return !r.touched && !r.note?.trim();
+    }
+    case 'balance': {
+      const b = section.data as BalanceData;
+      return !b.touched;
     }
     case 'awards':
       return (section.data as AwardsData).rows.every((r) => !r.value?.trim());
@@ -132,6 +138,31 @@ function sanitizeSection(raw: unknown): SectionItem | null {
           typeof rawData.touched === 'boolean'
             ? rawData.touched
             : typeof rawData.note === 'string' && rawData.note.trim().length > 0,
+      };
+      break;
+    case 'balance':
+      data = {
+        touched: Boolean(rawData.touched),
+        items: Array.isArray(rawData.items)
+          ? rawData.items
+              .filter((it): it is Record<string, unknown> =>
+                Boolean(it && typeof it === 'object')
+              )
+              .map((it, i) => ({
+                label:
+                  typeof it.label === 'string' && it.label.trim()
+                    ? it.label
+                    : `영역 ${i + 1}`,
+                score:
+                  typeof it.score === 'number' && Number.isFinite(it.score)
+                    ? Math.max(1, Math.min(5, Math.round(it.score)))
+                    : 3,
+              }))
+          : [
+              { label: '일·학업', score: 3 },
+              { label: '건강', score: 3 },
+              { label: '관계', score: 3 },
+            ],
       };
       break;
     case 'list':
@@ -232,6 +263,8 @@ export function sanitizeBoard(raw: unknown): ReceiptBoard | null {
       typeof obj.showServiceUrlInExport === 'boolean'
         ? obj.showServiceUrlInExport
         : true,
+    showStampInExport:
+      typeof obj.showStampInExport === 'boolean' ? obj.showStampInExport : true,
   };
 }
 
@@ -306,6 +339,14 @@ export function buildTextSummary(
       case 'rating': {
         const r = s.data as RatingData;
         lines.push(`${r.score} / ${r.maxScore}${r.note ? ` — ${r.note}` : ''}`);
+        break;
+      }
+      case 'balance': {
+        const b = s.data as BalanceData;
+        b.items.forEach((it) => {
+          const filled = '★'.repeat(it.score) + '☆'.repeat(5 - it.score);
+          lines.push(`- ${it.label}: ${filled} (${it.score}/5)`);
+        });
         break;
       }
       case 'list': {

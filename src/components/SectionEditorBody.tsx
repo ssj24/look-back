@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import type {
   AwardsData,
+  BalanceData,
   ListData,
   LongTextData,
   RatingData,
@@ -161,6 +162,102 @@ export function SectionEditorBody({
             aria-label={`${section.title} 메모`}
             className="w-full bg-[var(--bg-inset)] border border-[var(--border-solid)] rounded-md px-2.5 py-1.5 text-base sm:text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--ink-primary)]"
           />
+        </div>
+      );
+    }
+
+    case 'balance': {
+      const data = section.data as BalanceData;
+      return (
+        <div className="space-y-2">
+          {!data.touched && (
+            <p className="font-receipt text-[11px] text-[var(--ink-muted)]">
+              각 영역 점수를 눌러 선택하면 저장 이미지에 레이더 차트로 표시돼요
+            </p>
+          )}
+          <div className="space-y-1.5">
+            {data.items.map((item, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={item.label}
+                  onChange={(e) =>
+                    onChange({
+                      touched: true,
+                      items: data.items.map((it, i) =>
+                        i === idx ? { ...it, label: e.target.value } : it
+                      ),
+                    })
+                  }
+                  aria-label={`${section.title} 영역명 ${idx + 1}`}
+                  className="w-20 sm:w-24 shrink-0 bg-transparent border-b border-dashed border-[var(--border-dash)] py-1 text-base sm:text-xs text-[var(--ink-secondary)] focus:outline-none focus:border-[var(--ink-primary)]"
+                />
+                <div
+                  className="flex items-center gap-1 flex-1"
+                  role="group"
+                  aria-label={`${item.label} 점수 (1~5점)`}
+                >
+                  {[1, 2, 3, 4, 5].map((n) => {
+                    const active = data.touched && n <= item.score;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={data.touched && item.score === n}
+                        onClick={() =>
+                          onChange({
+                            touched: true,
+                            items: data.items.map((it, i) =>
+                              i === idx ? { ...it, score: n } : it
+                            ),
+                          })
+                        }
+                        className={`flex-1 min-h-8 rounded text-xs font-receipt font-semibold border transition cursor-pointer ${
+                          active
+                            ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)] border-transparent'
+                            : 'bg-[var(--bg-inset)] text-[var(--ink-secondary)] border-[var(--border-solid)] hover:border-[var(--ink-primary)]'
+                        }`}
+                      >
+                        {n}
+                      </button>
+                    );
+                  })}
+                </div>
+                {data.items.length > 3 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        touched: true,
+                        items: data.items.filter((_, i) => i !== idx),
+                      })
+                    }
+                    aria-label={`${item.label} 영역 삭제`}
+                    className="min-w-8 min-h-8 inline-flex items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--danger)] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          {data.items.length < 8 && (
+            <button
+              type="button"
+              onClick={() =>
+                onChange({
+                  touched: true,
+                  items: [
+                    ...data.items,
+                    { label: `영역 ${data.items.length + 1}`, score: 3 },
+                  ],
+                })
+              }
+              className="inline-flex items-center gap-1 text-xs font-receipt text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] pt-0.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> 영역 추가
+            </button>
+          )}
         </div>
       );
     }

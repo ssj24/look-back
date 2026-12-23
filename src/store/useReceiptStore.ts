@@ -36,6 +36,7 @@ interface ReceiptStore extends ReceiptBoard {
   setNickname: (nickname: string) => void;
   setHideEmptyInExport: (hide: boolean) => void;
   setShowServiceUrlInExport: (show: boolean) => void;
+  setShowStampInExport: (show: boolean) => void;
   updateSectionData: (id: string, data: SectionData) => void;
   updateSectionTitle: (id: string, title: string) => void;
   toggleSectionSpan: (id: string) => void;
@@ -71,6 +72,7 @@ function snapshotBoard(state: ReceiptBoard): ReceiptBoard {
     sections: state.sections,
     hideEmptyInExport: state.hideEmptyInExport,
     showServiceUrlInExport: state.showServiceUrlInExport,
+    showStampInExport: state.showStampInExport,
   };
 }
 
@@ -92,6 +94,18 @@ function createEmptyDataForType(type: SectionType): SectionData {
       return { tags: [] };
     case 'rating':
       return { score: 80, maxScore: 100, note: '', touched: false };
+    case 'balance':
+      return {
+        touched: false,
+        items: [
+          { label: '일·학업', score: 3 },
+          { label: '건강', score: 3 },
+          { label: '재정', score: 3 },
+          { label: '관계', score: 3 },
+          { label: '취미·여가', score: 3 },
+          { label: '마음·휴식', score: 3 },
+        ],
+      };
     case 'awards':
       return {
         rows: [
@@ -120,6 +134,7 @@ export const useReceiptStore = create<ReceiptStore>()(
       sections: createDefaultSections(),
       hideEmptyInExport: true,
       showServiceUrlInExport: true,
+      showStampInExport: true,
       undoStack: [],
       lastSavedAt: Date.now(),
 
@@ -128,6 +143,8 @@ export const useReceiptStore = create<ReceiptStore>()(
         set({ hideEmptyInExport, lastSavedAt: Date.now() }),
       setShowServiceUrlInExport: (showServiceUrlInExport) =>
         set({ showServiceUrlInExport, lastSavedAt: Date.now() }),
+      setShowStampInExport: (showStampInExport) =>
+        set({ showStampInExport, lastSavedAt: Date.now() }),
 
       updateSectionData: (id, data) =>
         set((state) => ({
@@ -327,6 +344,7 @@ export const useReceiptStore = create<ReceiptStore>()(
           sections: createDefaultSections(),
           hideEmptyInExport: true,
           showServiceUrlInExport: true,
+          showStampInExport: true,
         };
       },
       merge: (persistedState, currentState) => {
@@ -346,6 +364,7 @@ export const useReceiptStore = create<ReceiptStore>()(
         sections: state.sections,
         hideEmptyInExport: state.hideEmptyInExport,
         showServiceUrlInExport: state.showServiceUrlInExport,
+        showStampInExport: state.showStampInExport,
       }),
     }
   )

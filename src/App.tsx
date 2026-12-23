@@ -55,11 +55,13 @@ export function App() {
     sections,
     hideEmptyInExport,
     showServiceUrlInExport,
+    showStampInExport,
     undoStack,
     lastSavedAt,
     setNickname,
     setHideEmptyInExport,
     setShowServiceUrlInExport,
+    setShowStampInExport,
     updateSectionData,
     updateSectionTitle,
     toggleSectionSpan,
@@ -155,6 +157,7 @@ export function App() {
     sections,
     hideEmptyInExport,
     showServiceUrlInExport,
+    showStampInExport,
   };
 
   const handleLoadSample = () => {
@@ -224,6 +227,7 @@ export function App() {
           editableHeader
           translucent
           showServiceUrl={showServiceUrlInExport}
+          showStamp={showStampInExport}
           onNicknameChange={setNickname}
         >
           {sections.length === 0 ? (
@@ -281,7 +285,7 @@ export function App() {
               className="w-full min-h-10 py-2.5 rounded-lg border border-dashed border-[var(--border-dash)] hover:border-[var(--ink-primary)] bg-[var(--bg-inset)]/60 font-receipt text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              섹션 추가 (회고 · 계획 질문 17종 / 직접 만들기)
+              섹션 추가 (회고 · 계획 질문 18종 / 직접 만들기)
             </button>
           </div>
         </ReceiptPaper>
@@ -302,6 +306,7 @@ export function App() {
         board={currentBoard}
         onHideEmptyChange={setHideEmptyInExport}
         onShowUrlChange={setShowServiceUrlInExport}
+        onShowStampChange={setShowStampInExport}
         onImportBoard={importBoard}
         onClose={() => setExportOpen(false)}
       />

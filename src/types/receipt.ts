@@ -6,6 +6,7 @@ export type SectionType =
   | 'list'
   | 'tags'
   | 'rating'
+  | 'balance'
   | 'awards'
   | 'two-column';
 
@@ -44,6 +45,16 @@ export interface RatingData {
   touched?: boolean;
 }
 
+export interface BalanceEntry {
+  label: string;
+  score: number;
+}
+
+export interface BalanceData {
+  items: BalanceEntry[];
+  touched?: boolean;
+}
+
 export interface AwardsData {
   rows: AwardRow[];
 }
@@ -61,6 +72,7 @@ export type SectionData =
   | ListData
   | TagsData
   | RatingData
+  | BalanceData
   | AwardsData
   | TwoColumnData;
 
@@ -98,6 +110,7 @@ export interface ReceiptBoard {
   sections: SectionItem[];
   hideEmptyInExport: boolean;
   showServiceUrlInExport: boolean;
+  showStampInExport: boolean;
 }
 
 export type ExportRatio = 'poster' | 'story' | 'feed';

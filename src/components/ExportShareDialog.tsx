@@ -38,6 +38,7 @@ interface ExportShareDialogProps {
   board: ReceiptBoard;
   onHideEmptyChange: (hide: boolean) => void;
   onShowUrlChange: (show: boolean) => void;
+  onShowStampChange: (show: boolean) => void;
   onImportBoard: (board: ReceiptBoard) => void;
   onClose: () => void;
 }
@@ -47,6 +48,7 @@ export function ExportShareDialog({
   board,
   onHideEmptyChange,
   onShowUrlChange,
+  onShowStampChange,
   onImportBoard,
   onClose,
 }: ExportShareDialogProps) {
@@ -405,7 +407,16 @@ export function ExportShareDialog({
                 onChange={(e) => onShowUrlChange(e.target.checked)}
                 className="cursor-pointer"
               />
-              하단 서비스 주소 표시
+              하단 주소 표시
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={board.showStampInExport}
+                onChange={(e) => onShowStampChange(e.target.checked)}
+                className="cursor-pointer"
+              />
+              정산 도장
             </label>
           </div>
 

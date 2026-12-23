@@ -132,6 +132,26 @@ export const SECTION_PRESETS: SectionPreset[] = [
       ],
     }),
   },
+  {
+    presetId: 'balance',
+    category: 'retrospect',
+    type: 'balance',
+    code: '2026-10',
+    title: '2026 영역별 밸런스',
+    subtitle: '일·건강·재정·관계·취미·마음 (1~5점 레이더 차트)',
+    defaultColSpan: 2,
+    createData: () => ({
+      touched: false,
+      items: [
+        { label: '일·학업', score: 3 },
+        { label: '건강', score: 3 },
+        { label: '재정', score: 3 },
+        { label: '관계', score: 3 },
+        { label: '취미·여가', score: 3 },
+        { label: '마음·휴식', score: 3 },
+      ],
+    }),
+  },
 
   // === 2027 내년 계획 (Plan) ===
   {
